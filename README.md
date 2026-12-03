@@ -2,13 +2,13 @@
 
 ![tests](../../actions/workflows/tests.yml/badge.svg)
 
-Projekt z przedmiotu **Mapy głębi** (AGH, dr inż. Jakub Kolecki).
+Projekt z przedmiotu **Mapy głębi**.
 Na zdjęciach z kamery stereo wykonanych w pomieszczeniu (*students room*, 4 sekwencje, 258 par stereo)
 porównuję mapy głębi z czterech monokularnych sieci neuronowych (MDE) z mapami z dopasowania stereo SGBM.
 Mapy MDE koryguję na podstawie SGBM, łączę metodą TSDF w mesh i oceniam względem ground truth
 (chmury punktów TLS i map głębi GT z serwisu RODBUK AGH).
 
-> **Autor:** _imię i nazwisko_ · **Rok akademicki:** 2026/2027
+> **Autorzy:** Katarzyna Drożdż, Oliwia Grądzka, Laura Wojtyla, Natalia Kadłuczka, Radosław Górecki · **Rok akademicki:** 2026/2027
 
 ---
 
@@ -40,19 +40,19 @@ Mapy MDE koryguję na podstawie SGBM, łączę metodą TSDF w mesh i oceniam wzg
 
 ---
 
-## 1. Realizacja kamieni milowych
+## 1. Realizacja poszczególnych etapów pracy
 
-| # | Kamień milowy | Status | Skrypt | Wynik |
+| # | Etap | Skrypt | Wynik |
 |---|---|:-:|---|---|
-| 1 | MDE z wykorzystaniem modelu UniDepth | ✅ | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `unidepth`, `unidepth_f` |
-| 2 | MDE z wykorzystaniem innych modeli (Depth Anything V2, Metric3D, Depth Pro) | ✅ | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `depth_anything`, `metric3d`, `depth_pro`, `depth_pro_f` |
-| 3 | Obliczenie głębi metodą SGBM (OpenCV) | ✅ | [`02_run_sgbm.py`](scripts/02_run_sgbm.py) | mapy `sgbm` |
-| 4 | Liniowa korekcja MDE poprzez SGBM | ✅ | [`03_fit_correction.py`](scripts/03_fit_correction.py) | [`correction_params.csv`](results/tables/correction_params.csv) |
-| 5 | Fuzja map głębi metodą TSDF | ✅ | [`05_tsdf_fusion.py`](scripts/05_tsdf_fusion.py) | meshe `.ply` |
-| A1 | Obliczenie chmur punktów | ✅ | [`06_point_clouds.py`](scripts/06_point_clouds.py) | chmury `.ply` |
-| A2 | Transformacja chmur punktów do układu ground truth | ✅ | [`06_point_clouds.py`](scripts/06_point_clouds.py), [`04_trajectory.py`](scripts/04_trajectory.py) | chmury w układzie GT, [`trajectory_ate.csv`](results/tables/trajectory_ate.csv) |
-| A3 | Ewaluacja chmur punktów (odległość C2C, ECDF) | ✅ | [`07_eval_clouds.py`](scripts/07_eval_clouds.py) | [`c2c_clouds.csv`](results/tables/c2c_clouds.csv), [`c2c_meshes.csv`](results/tables/c2c_meshes.csv) |
-| B | Ewaluacja map głębi (wybrane metryki) | ✅ | [`08_eval_depth_maps.py`](scripts/08_eval_depth_maps.py) | [`depth_metrics.csv`](results/tables/depth_metrics.csv) |
+| 1 | MDE z wykorzystaniem modelu UniDepth | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `unidepth`, `unidepth_f` |
+| 2 | MDE z wykorzystaniem innych modeli (Depth Anything V2, Metric3D, Depth Pro) | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `depth_anything`, `metric3d`, `depth_pro`, `depth_pro_f` |
+| 3 | Obliczenie głębi metodą SGBM (OpenCV) | [`02_run_sgbm.py`](scripts/02_run_sgbm.py) | mapy `sgbm` |
+| 4 | Liniowa korekcja MDE poprzez SGBM | [`03_fit_correction.py`](scripts/03_fit_correction.py) | [`correction_params.csv`](results/tables/correction_params.csv) |
+| 5 | Fuzja map głębi metodą TSDF | [`05_tsdf_fusion.py`](scripts/05_tsdf_fusion.py) | meshe `.ply` |
+| A1 | Obliczenie chmur punktów | [`06_point_clouds.py`](scripts/06_point_clouds.py) | chmury `.ply` |
+| A2 | Transformacja chmur punktów do układu ground truth | [`06_point_clouds.py`](scripts/06_point_clouds.py), [`04_trajectory.py`](scripts/04_trajectory.py) | chmury w układzie GT, [`trajectory_ate.csv`](results/tables/trajectory_ate.csv) |
+| A3 | Ewaluacja chmur punktów (odległość C2C, ECDF) | [`07_eval_clouds.py`](scripts/07_eval_clouds.py) | [`c2c_clouds.csv`](results/tables/c2c_clouds.csv), [`c2c_meshes.csv`](results/tables/c2c_meshes.csv) |
+| B | Ewaluacja map głębi (wybrane metryki) | [`08_eval_depth_maps.py`](scripts/08_eval_depth_maps.py) | [`depth_metrics.csv`](results/tables/depth_metrics.csv) |
 
 **Elementy dodatkowe:**
 - **Trzy metody korekcji:** regresja liniowa (jak na wykładzie), RANSAC i metoda optymalizacyjna
@@ -163,7 +163,7 @@ Szybszy wariant bez Depth Pro: `python scripts/01_run_mde.py --models unidepth d
 
 ## 5. Metodyka
 
-### 5.1 Monokularna estymacja głębi (kamienie 1–2)
+### 5.1 Monokularna estymacja głębi (etap 1–2)
 Wszystkie sieci dostają wycinek ROI (wiersze 34–918, kolumny 88–1270), który pomija czarne brzegi
 po rektyfikacji. Zdjęcie w skali szarości jest powielane do 3 kanałów. Preprocessing jest zgodny
 z przykładami z repozytoriów [NDE](https://github.com/kubakolecki/NDE) i
@@ -182,13 +182,13 @@ proporcjonalna. Wariant `_f` przeskalowuje więc głębię znaną ogniskową z k
 macierzy K (przeliczona do pikseli wycinka). Depth Pro wyznacza ogniskową z **poziomego** pola widzenia
 kwadratowego wejścia 1024×1024, więc przeliczam ją skalą poziomą i porównuję z fx.
 
-### 5.2 SGBM (kamień 3)
+### 5.2 SGBM (etap 3)
 `cv2.StereoSGBM` z parametrami jak w [stereo_matching_node](https://github.com/kubakolecki/stereo_matching_node):
 128 paralaks, blok 3×3, P1 = 8·3², P2 = 64·3², uniquenessRatio = 30, speckleWindowSize = 150, tryb HH.
 Paralaksę przeliczam na głębię wzorem **d = f · B / p**. Piksele bez dopasowania oraz głębie spoza zakresu
 0.4–7 m są oznaczane jako brak danych.
 
-### 5.3 Korekcja MDE (kamień 4)
+### 5.3 Korekcja MDE (etap 4)
 Dla pikseli, w których SGBM ma wynik, dopasowuję model **d' = slope · d_MDE + intercept** trzema metodami:
 
 | Metoda | Opis |
@@ -206,7 +206,7 @@ i y = r − c_y. Zamiast środka zdjęcia używam skalibrowanego punktu główne
 **X_W = R·X_C + t**, gdzie R pochodzi z kwaternionu (wzór z wykładu, sprawdzony testem względem
 `scipy.spatial.transform`). Chmury wszystkich klatek łączę i przerzedzam do woksela 1 cm.
 
-### 5.5 Fuzja TSDF (kamień 5)
+### 5.5 Fuzja TSDF (etap 5)
 `open3d.pipelines.integration.ScalableTSDFVolume` z parametrami: woksel 2 cm, sdf_trunc 8 cm,
 depth_trunc 7 m. Do `integrate()` przekazywana jest macierz odwrotna, `T_c_w = T_w_c⁻¹`.
 
@@ -264,7 +264,7 @@ w przedziale 0.016–0.029. W sekwencji 14_24_55 skorygowany UniDepth (0.0162) d
 
 ![Błąd w funkcji odległości](results/figures/error_by_distance.png)
 
-### 6.3 Korekcja MDE przez SGBM (kamień 4)
+### 6.3 Korekcja MDE przez SGBM (etap 4)
 
 Parametry korekcji (średnia ± odchylenie po zdjęciach, zakres `image`, metoda `linear`)
 i AbsRel na ROI dla każdej metody dopasowania:
@@ -300,7 +300,7 @@ głównej chmury.*
 
 ![ECDF chmur — z korekcją](results/figures/ecdf_clouds_correction.png)
 
-### 6.5 Fuzja TSDF (kamień 5)
+### 6.5 Fuzja TSDF (etap 5)
 
 C2C wierzchołków meshy TSDF (pozycje GT) względem chmury GT:
 
