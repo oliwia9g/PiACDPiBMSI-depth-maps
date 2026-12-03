@@ -34,7 +34,7 @@ Mapy MDE koryguję na podstawie SGBM, łączę metodą TSDF w mesh i oceniam wzg
 | Porównanie z GT: ECDF lub inne metryki | ECDF + 8 metryk map głębi ([6.2](#62-metryki-map-głębi-b), [6.4](#64-chmury-punktów-w-układzie-gt-c2c-i-ecdf-a1a3)) |
 | Chmury punktów | chmury dla wszystkich metod w układzie GT, z ewaluacją C2C ([6.4](#64-chmury-punktów-w-układzie-gt-c2c-i-ecdf-a1a3)) |
 | Ponad minimum | SGBM, 3 metody korekcji, fuzja TSDF, trajektoria SLAM vs GT, czas działania, 22 testy, CI |
-| Prezentacja | [`docs/prezentacja_mapy_glebi.pptx`](prezentacja_mapy_glebi.pptx) |
+| Prezentacja | [`prezentacja_mapy_glebi.pptx`](prezentacja_mapy_glebi.pptx) |
 
 ---
 
