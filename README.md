@@ -417,7 +417,6 @@ Duży rozrzut czasu wynika ze zmiennego obciążenia komputera podczas wielogodz
 ├── scripts/01_…09_*.py         # kolejne kroki pipeline'u
 ├── results/                    # tabele CSV i wykresy PNG (wersjonowane)
 ├── tests/                      # testy jednostkowe (pytest)
-├── docs/prezentacja_mapy_glebi.pptx   # prezentacja z zajęć
 ├── requirements.txt            # zależności (venv)
 └── run_all.sh
 ```
