@@ -1,0 +1,20 @@
+# Zależności projektu (wersje przetestowane: Python 3.12, macOS arm64).
+# Instalacja w środowisku venv:
+#   python -m venv .venv
+#   source .venv/bin/activate        (Windows: .venv\Scripts\activate)
+#   pip install -r requirements.txt
+numpy==2.5.5
+opencv-python==4.14.0.94
+onnxruntime==1.32.0
+open3d==0.19.0          # nie 0.20: tam ScalableTSDFVolume zwraca pusty mesh (macOS arm64)
+laspy==2.7.0
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+PyYAML==6.0.4
+tqdm==4.70.1
+tabulate==0.10.0
+pytest==9.2.0
+
+# pakiet z tego repozytorium (src/depthmaps), żeby skrypty z scripts/ widziały `import depthmaps`
+-e .

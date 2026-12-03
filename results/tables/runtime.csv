@@ -1,0 +1,6 @@
+method,frames,runtime_mean_s,runtime_std_s,focal_pred_mean_px,focal_pred_std_px,focal_true_px,valid_ratio_roi
+UniDepth,258,5.798,0.403,583.358,60.173,556.25,
+Depth Anything V2,258,4.515,0.32,,,,
+Metric3D,258,4.831,0.532,,,,
+Depth Pro,258,98.718,27.734,613.776,99.648,556.25,
+SGBM,258,0.306,0.01,,,,0.386

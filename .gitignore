@@ -1,0 +1,26 @@
+# Dane i modele (zbyt duże dla GitHub — patrz README, sekcja "Dane")
+01_dataset/
+02_neural_models/
+03_docs/
+data/
+outputs/
+*.onnx
+*.onnx.data
+*.las
+*.laz
+*.ply
+*.tiff
+*.tif
+*.zip
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# System
+.DS_Store
+.vscode/
+.idea/

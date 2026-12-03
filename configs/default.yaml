@@ -1,0 +1,119 @@
+# Konfiguracja całego pipeline'u. Ścieżki względne liczone są od katalogu głównego repozytorium.
+
+paths:
+  images: 01_dataset/01_images                                   # zdjęcia stereo + poses.txt (SLAM)
+  gt_poses: 01_dataset/02_transformations_to_ground_truth        # pozycje kamery w układzie GT
+  camera: 01_dataset/03_camera_data_for_stereorectified_images.yaml
+  models: 02_neural_models
+  gt_depth: data/ground_truth/depth_maps                          # rozpakowane 08_ground_truth_depth_maps
+  gt_cloud: data/ground_truth/ground_truth_point_cloud.las
+  output: outputs                                                 # wyniki pośrednie (nie trafiają do gita)
+  results: results                                                # tabele i wykresy (trafiają do gita)
+
+sequences:
+  - 2026_04_07-14_05_46
+  - 2026_04_07-14_24_22
+  - 2026_04_07-14_24_55
+  - 2026_04_07-14_27_44
+
+# Region zdjęcia bez czarnych obszarów po rektyfikacji (wartości z repozytorium prowadzącego).
+roi: {row_min: 34, row_max: 918, col_min: 88, col_max: 1270}
+
+depth_range: {min: 0.4, max: 7.0}    # [m] głębie spoza zakresu traktujemy jako niepoprawne
+
+# --- Kamień 1 i 2: monokularne sieci MDE -------------------------------------------------------
+mde:
+  providers: [CPUExecutionProvider]
+  models:
+    unidepth:
+      file: uni_depth/unidepthv2.onnx
+      kind: unidepth
+      frame_step: 1
+    depth_anything:
+      file: depth_anything/depth_anything_v2_vitl_indoor_dynamic.onnx
+      kind: depth_anything
+      frame_step: 1
+    metric3d:
+      file: metric_3d/metric3d_convnext_large.onnx
+      kind: metric3d
+      frame_step: 1
+    depth_pro:
+      file: depth_pro/model_fp16.onnx
+      kind: depth_pro
+      input_size: 1024
+      frame_step: 1          # ~70 s / zdjęcie na CPU (M2); zwiększ, aby przyspieszyć
+
+# --- Kamień 3: SGBM (parametry jak w stereo_matching_node prowadzącego) -----------------------
+sgbm:
+  min_disparity: 0
+  num_disparities: 128
+  block_size: 3
+  p1_factor: 8              # P1 = p1_factor * block_size^2
+  p2_factor: 64             # P2 = p2_factor * block_size^2
+  disp12_max_diff: 0
+  pre_filter_cap: 31
+  uniqueness_ratio: 30
+  speckle_window_size: 150
+  speckle_range: 1
+  mode: HH
+
+# --- Kamień 4: korekcja MDE na podstawie SGBM -------------------------------------------------
+correction:
+  base_methods: [unidepth, depth_anything, metric3d, depth_pro]
+  fits: [linear, ransac, huber]
+  scopes: [image, sequence]
+  max_samples: 200000       # maks. liczba par (MDE, SGBM) użytych do dopasowania
+  ransac_threshold: 0.05    # [m]
+  huber_delta: 0.05         # [m]
+
+# --- Kamień 5: fuzja TSDF ---------------------------------------------------------------------
+tsdf:
+  voxel_length: 0.02
+  sdf_trunc: 0.08
+  depth_trunc: 7.0
+  methods:                  # które mapy głębi fuzjować
+    - sgbm
+    - unidepth
+    - unidepth_f
+    - depth_anything
+    - metric3d
+    - depth_pro
+    - depth_pro_f
+    - unidepth+linear-image
+    - depth_anything+linear-image
+    - metric3d+linear-image
+    - depth_pro+linear-image
+  poses: [gt]               # opcjonalnie także slam_aligned (patrz scripts/04_trajectory.py)
+
+# --- Ewaluacja --------------------------------------------------------------------------------
+evaluation:
+  # metody oceniane na chmurach punktów (A1–A3); mapy głębi (B) oceniamy dla wszystkich wariantów
+  cloud_methods:
+    - sgbm
+    - unidepth
+    - unidepth_f
+    - depth_anything
+    - metric3d
+    - depth_pro
+    - depth_pro_f
+    - unidepth+linear-image
+    - depth_anything+linear-image
+    - metric3d+linear-image
+    - depth_pro+linear-image
+    - unidepth+ransac-image
+    - depth_anything+ransac-image
+    - metric3d+ransac-image
+    - depth_pro+ransac-image
+    - unidepth+huber-image
+    - depth_anything+huber-image
+    - metric3d+huber-image
+    - depth_pro+huber-image
+    - unidepth+linear-sequence
+    - depth_anything+linear-sequence
+    - metric3d+linear-sequence
+    - depth_pro+linear-sequence
+  cloud_pixel_step: 4      # co który piksel brać do chmury punktów (A1)
+  cloud_voxel: 0.01         # [m] downsampling scalonej chmury
+  gt_voxel: 0.01            # [m] downsampling chmury GT
+  gt_crop_margin: 1.0       # [m] margines przycinania chmury GT wokół trajektorii
+  c2c_max: 0.30             # [m] zakres osi ECDF
