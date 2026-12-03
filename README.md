@@ -43,7 +43,7 @@ Mapy MDE koryguję na podstawie SGBM, łączę metodą TSDF w mesh i oceniam wzg
 ## 1. Realizacja poszczególnych etapów pracy
 
 | # | Etap | Skrypt | Wynik |
-|---|---|:-:|---|---|
+|---|---|---|---|
 | 1 | MDE z wykorzystaniem modelu UniDepth | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `unidepth`, `unidepth_f` |
 | 2 | MDE z wykorzystaniem innych modeli (Depth Anything V2, Metric3D, Depth Pro) | [`01_run_mde.py`](scripts/01_run_mde.py) | mapy `depth_anything`, `metric3d`, `depth_pro`, `depth_pro_f` |
 | 3 | Obliczenie głębi metodą SGBM (OpenCV) | [`02_run_sgbm.py`](scripts/02_run_sgbm.py) | mapy `sgbm` |
