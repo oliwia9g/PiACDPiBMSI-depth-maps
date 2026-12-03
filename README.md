@@ -1,7 +1,5 @@
 # Mapy głębi: sieci MDE, SGBM, korekcja, fuzja TSDF i ewaluacja
 
-![tests](../../actions/workflows/tests.yml/badge.svg)
-
 Projekt z przedmiotu **Mapy głębi**.
 Na zdjęciach z kamery stereo wykonanych w pomieszczeniu (*students room*, 4 sekwencje, 258 par stereo)
 porównuję mapy głębi z czterech monokularnych sieci neuronowych (MDE) z mapami z dopasowania stereo SGBM.
